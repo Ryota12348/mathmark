@@ -53,6 +53,13 @@ header .btn{padding:8px 9px;font-size:13px}
 :root[data-d][data-c="yellow"]{--bg:#1a1708;--sf:#241f0d;--tx:#faf3d4;--mu:#c4b98a;--ac:#facc15;--ac2:#3a3210;--bd:#4f4515;--wn:#f87171;--wb:#2f1a1a}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--sf)}.top header,.top .prog{position:static}
 .sw{display:flex;align-items:center;gap:6px;margin-bottom:6px}#swt{font-size:18px;font-variant-numeric:tabular-nums;margin-right:auto}.sb{min-height:32px;padding:2px 10px;font-size:13px}
+.kp{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--sf);border-top:1px solid var(--bd);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));display:none}
+.kc{text-align:center;margin-bottom:6px;font-size:13px}
+.kg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:420px;margin:0 auto}
+.kg button{min-height:46px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);font-size:20px}
+.kg .wd{grid-column:span 2}.kg .sm{font-size:14px}
+.r.cu{outline:2px solid var(--ac);outline-offset:1px}.r{scroll-margin:170px 0 300px}
+html[data-qk] .wrap{padding-bottom:320px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;z-index:30;max-width:90%;font-size:14px}
 textarea{width:100%;height:160px;border:1px solid var(--bd);border-radius:8px;padding:10px;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--sf);color:var(--tx);resize:vertical}
 .pl label{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}
@@ -113,7 +120,22 @@ const cb=()=>[...document.querySelectorAll('.pl input')];$('#xc').onclick=()=>$(
 $('#xn').onclick=()=>{const sel=cb().filter(i=>i.checked).map(i=>S.find(s=>s.id===i.value));if(!sel.length)return toast('シートを選択してください');dl(sel.length===1?'math-mark-'+(sel[0].title||sel[0].id)+'.json':'math-mark-'+sel.length+'sheets.json',ex(sel),sel.length+'件を書き出しました')}}
 function impDlg(){$('#ov').innerHTML=`<div class="modal"><div class="box"><h2>インポート</h2><textarea id="it" placeholder="ここにJSONを貼り付け" autocapitalize="off" spellcheck="false"></textarea><div class="row"><button class="btn" id="if">ファイルを選択</button><button class="btn p" id="ig">読み込む</button></div><div class="row"><button class="btn" id="ic">キャンセル</button><span></span></div></div></div>`;
 $('#ic').onclick=()=>$('#ov').innerHTML='';$('#if').onclick=()=>$('#fi').click();$('#ig').onclick=()=>{const t=$('#it').value.trim();if(!t)return toast('JSONを貼り付けてください');importText(t)}}
-function home(){cur=null;
+let QK=false,QC=[0,0];try{QK=localStorage.getItem('mathmark.quick')==='1'}catch(e){}
+const qSave=()=>{try{localStorage.setItem('mathmark.quick',QK?'1':'0')}catch(e){}};
+const qFirst=()=>{for(let q=0;q<cur.answers.length;q++)for(let j=0;j<cur.answers[q].length;j++)if(cur.answers[q][j]===null)return[q,j];return[0,0]};
+const qNext=([q,j])=>{if(j+1<cur.answers[q].length)return[q,j+1];for(let k=q+1;k<cur.answers.length;k++)if(cur.answers[k].length)return[k,0];return[q,j]};
+const qPrev=([q,j])=>{if(j>0)return[q,j-1];for(let k=q-1;k>=0;k--)if(cur.answers[k].length)return[k,cur.answers[k].length-1];return[q,j]};
+function qShow(go){document.querySelectorAll('.r.cu').forEach(r=>r.classList.remove('cu'));if(!QK)return;const r=document.querySelector(`.r[data-q="${QC[0]}"][data-r="${QC[1]}"]`);if(!r)return;r.classList.add('cu');const kc=$('#kc');if(kc)kc.textContent='入力位置：'+(cur.type==='single'?'':'第'+(QC[0]+1)+'問 ')+LBL(cur,QC[0],QC[1]);if(go){const qb=$('#qb'+QC[0]);if(qb)qb.classList.remove('h');r.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+const qPut=(p,v)=>{cur.answers[p[0]][p[1]]=v;rowUp(p[0],p[1]);touch();stat()};
+const qSet=v=>{qPut(QC,v);QC=qNext(QC);qShow(1)},qBack=()=>{QC=qPrev(QC);qPut(QC,null);qShow(1)},qSkip=()=>{QC=qNext(QC);qShow(1)},qClear=()=>{qPut(QC,null);qShow(0)};
+function qkInit(){const kp=document.createElement('div');kp.id='kp';kp.className='kp';kp.innerHTML=`<div class="kc mu" id="kc"></div><div class="kg">${['7','8','9','⌫','4','5','6','→','1','2','3','−'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="0" class="wd">0</button><button data-k="C" class="sm">解除</button><button data-k="X" class="sm">閉じる</button></div>`;$('#app').appendChild(kp);
+const sync=()=>{kp.style.display=QK?'block':'none';HE.toggleAttribute('data-qk',QK);$('#qk').classList.toggle('p',QK);$('#qk').textContent=QK?'クイック入力 ON':'クイック入力'};
+$('#qk').onclick=()=>{QK=!QK;qSave();if(QK)QC=qFirst();sync();qShow(1)};
+kp.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='X'){QK=false;qSave();sync();qShow(0)}else if(k==='⌫')qBack();else if(k==='→')qSkip();else if(k==='C')qClear();else qSet(k==='−'?'-':k)};
+$('.wrap').addEventListener('click',e=>{if(!QK)return;const r=e.target.closest('.r');if(!r)return;const m=e.target.closest('.m'),p=[+r.dataset.q,+r.dataset.r];QC=m?qNext(p):p;qShow(m?1:0)});
+if(QK)QC=qFirst();sync();qShow(0)}
+document.addEventListener('keydown',e=>{if(!cur||!QK||!$('#kp')||e.target.closest('input,textarea')||e.metaKey||e.ctrlKey)return;const k=e.key;if(/^[0-9]$/.test(k)||k==='-'){e.preventDefault();qSet(k)}else if(k==='Backspace'){e.preventDefault();qBack()}else if(k==='ArrowRight'||k===' '||k==='Enter'){e.preventDefault();qSkip()}});
+function home(){cur=null;HE.removeAttribute('data-qk');
 $('#app').innerHTML=`<header><span class="logo">MATH MARK</span><button class="btn" id="imp">インポート</button><button class="btn" id="exa">エクスポート</button><button class="btn" id="prn">印刷</button><button class="btn" id="thm" aria-label="カラーテーマ">🎨</button></header>
 <div class="wrap">${S.length?'<div class="grid">'+S.slice().sort((a,b)=>b.updatedAt-a.updatedAt).map(s=>`<div class="card" data-id="${s.id}"><div class="row" style="margin:0"><h3>${esc(s.title||'無題のシート')}</h3><span class="tag">${T[s.type].n}</span></div><div class="mu">回答済み ${cnt(s)} / ${tot(s)}</div><div class="bar"><i style="width:${cnt(s)/tot(s)*100}%"></i></div><div class="row"><span class="mu">更新 ${fd(s.updatedAt)}</span><button class="btn del" data-id="${s.id}">削除</button></div></div>`).join('')+'</div>':'<p class="mu" style="text-align:center;margin-top:60px">シートがありません。右下の＋から作成してください。</p>'}</div>
 <button class="fab" id="add" aria-label="新規作成">＋</button><input type="file" id="fi" accept=".json,application/json" hidden>`;
@@ -126,10 +148,10 @@ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{window._nt=$('#nt').
 $('#ok').onclick=()=>{const n=Date.now(),s={id:uid(),type:ty,title:$('#nt').value.trim(),createdAt:n,updatedAt:n};s.answers=norm(s);S.push(s);save();window._nt='';$('#ov').innerHTML='';edit(s.id)}};draw()}
 function edit(id){const s=S.find(x=>x.id===id);cur=s;hid={};
 $('#app').innerHTML=`<div class="top"><header><button class="btn" id="bk">←</button><input class="ti" id="tt" type="text" placeholder="無題のシート" value="${esc(s.title)}"><span class="st" id="sv">保存済み</span><button class="btn" id="ee">書出</button><button class="btn" id="pp">印刷</button></header>
-<div class="prog"><div class="sw"><b id="swt">00:00:00</b><button class="btn sb" id="sws">スタート</button><button class="btn sb" id="swr">リセット</button></div><div class="row" style="margin:0"><b id="pc"></b><span id="pr" class="mu"></span></div><div class="bar" style="margin-top:4px"><i id="pb"></i></div></div></div>
+<div class="prog"><div class="sw"><b id="swt">00:00:00</b><button class="btn sb" id="sws">スタート</button><button class="btn sb" id="swr">リセット</button></div><div class="row" style="margin:0"><b id="pc"></b><span id="pr" class="mu"></span><button class="btn sb" id="qk">クイック入力</button></div><div class="bar" style="margin-top:4px"><i id="pb"></i></div></div></div>
 <div class="wrap"><div class="q-wrap">${s.answers.map((a,qi)=>`<div class="q"><button class="qh" data-q="${qi}"><span>${s.type==='single'?'解答欄':'第'+(qi+1)+'問'}</span><span class="qc"></span></button><div class="qb" id="qb${qi}">${a.map((v,r)=>`<div class="r" data-q="${qi}" data-r="${r}"><b>${LBL(s,qi,r)}</b><div class="ms">${MK.map(m=>`<button class="m" data-v="${m}">${m==='-'?'−':m}</button>`).join('')}</div></div>`).join('')}</div></div>`).join('')}</div><div style="text-align:center;margin:20px 0 40px"><button class="btn" id="rs" style="color:#c0392b;border-color:#c0392b">このシートの解答をリセット</button></div></div>`;
 s.answers.forEach((a,qi)=>a.forEach((v,r)=>rowUp(qi,r)));stat();
-$('#bk').onclick=home;swBind();$('#rs').onclick=async()=>{if(await ask('「'+(s.title||'無題のシート')+'」の解答 '+cnt(s)+' 件をすべてリセットしますか？この操作は取り消せません。','リセット')){s.answers=s.answers.map(q=>q.map(()=>null));s.answers.forEach((a,q)=>a.forEach((v,r)=>rowUp(q,r)));touch();stat()}};$('#ee').onclick=()=>{dl('math-mark-'+(s.title||s.id)+'.json',ex([s]),'このシートを書き出しました')};$('#pp').onclick=()=>printDlg(s.id);
+$('#bk').onclick=home;swBind();qkInit();$('#rs').onclick=async()=>{if(await ask('「'+(s.title||'無題のシート')+'」の解答 '+cnt(s)+' 件をすべてリセットしますか？この操作は取り消せません。','リセット')){s.answers=s.answers.map(q=>q.map(()=>null));s.answers.forEach((a,q)=>a.forEach((v,r)=>rowUp(q,r)));touch();stat()}};$('#ee').onclick=()=>{dl('math-mark-'+(s.title||s.id)+'.json',ex([s]),'このシートを書き出しました')};$('#pp').onclick=()=>printDlg(s.id);
 $('#tt').oninput=e=>{s.title=e.target.value;touch()};
 document.querySelectorAll('.qh').forEach(b=>b.onclick=()=>{const i=b.dataset.q;$('#qb'+i).classList.toggle('h')});
 $('.wrap').onclick=e=>{const b=e.target.closest('.m');if(!b)return;const r=b.closest('.r'),q=+r.dataset.q,j=+r.dataset.r,v=b.dataset.v;s.answers[q][j]=s.answers[q][j]===v?null:v;rowUp(q,j);touch();stat()}}
