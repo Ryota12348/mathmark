@@ -51,14 +51,14 @@ header .btn{padding:8px 9px;font-size:13px}
 :root[data-d][data-c="pink"]{--bg:#1c1018;--sf:#271620;--tx:#fbe9f2;--mu:#caa3b9;--ac:#f472b6;--ac2:#3d1f31;--bd:#52283f}
 :root[data-d][data-c="sky"]{--bg:#0c1822;--sf:#12222f;--tx:#e4f2fb;--mu:#9cb6c8;--ac:#38bdf8;--ac2:#163247;--bd:#244357}
 :root[data-d][data-c="yellow"]{--bg:#1a1708;--sf:#241f0d;--tx:#faf3d4;--mu:#c4b98a;--ac:#facc15;--ac2:#3a3210;--bd:#4f4515;--wn:#f87171;--wb:#2f1a1a}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--sf)}.top header,.top .prog{position:static}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--sf)}.top header,.top .prog{position:static}.top header{border-bottom:0;padding:6px 10px;gap:4px}.top .prog{background:transparent;border-bottom:1px solid var(--bd);padding:0 10px 6px}.top header .btn{min-height:36px}.top .sw{margin:0}.sb{min-width:38px}
 .sw{display:flex;align-items:center;gap:6px;margin-bottom:6px}#swt{font-size:18px;font-variant-numeric:tabular-nums;margin-right:auto}.sb{min-height:32px;padding:2px 10px;font-size:13px}
 .kp{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--sf);border-top:1px solid var(--bd);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));display:none}
 .kc{text-align:center;margin-bottom:6px;font-size:13px}
 .kg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:420px;margin:0 auto}
 .kg button{min-height:46px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);font-size:20px}
 .kg .wd{grid-column:span 2}.kg .sm{font-size:14px}
-.r.cu{outline:2px solid var(--ac);outline-offset:1px}.r{scroll-margin:170px 0 300px}
+.r.cu{outline:2px solid var(--ac);outline-offset:1px}.r{scroll-margin:110px 0 300px}
 html[data-qk] .wrap{padding-bottom:320px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;z-index:30;max-width:90%;font-size:14px}
 textarea{width:100%;height:160px;border:1px solid var(--bd);border-radius:8px;padding:10px;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--sf);color:var(--tx);resize:vertical}
@@ -103,7 +103,9 @@ const ex=list=>({version:1,sheets:list.map(s=>({type:s.type,title:s.title,answer
 const ask=(msg,ok)=>new Promise(r=>{$('#ov').innerHTML=`<div class="modal"><div class="box"><h2>確認</h2><p style="margin:0 0 16px">${esc(msg)}</p><div class="row"><button class="btn" id="n0">キャンセル</button><button class="btn p" id="y0" style="background:#c0392b;border-color:#c0392b;color:#fff">${esc(ok)}</button></div></div></div>`;const f=v=>{$('#ov').innerHTML='';r(v)};$('#n0').onclick=()=>f(false);$('#y0').onclick=()=>f(true);$('.modal').onclick=e=>{if(e.target.classList.contains('modal'))f(false)}});
 let SW={el:0,t0:0,run:false};try{const d=JSON.parse(localStorage.getItem('mathmark.sw'));if(d&&typeof d.el==='number')SW=d}catch(e){}
 const swMs=()=>SW.el+(SW.run?Date.now()-SW.t0:0),swFmt=()=>{const t=Math.floor(swMs()/1000),p=n=>String(n).padStart(2,'0');return p(Math.floor(t/3600))+':'+p(Math.floor(t/60)%60)+':'+p(t%60)},swSave=()=>{try{localStorage.setItem('mathmark.sw',JSON.stringify(SW))}catch(e){}};
-function swUp(){const t=$('#swt');if(t){t.textContent=swFmt();$('#sws').textContent=SW.run?'ストップ':'スタート'}}
+const ic=(p,f)=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle">${p}</svg>`,
+ICON={play:ic('<path d="M7 4l13 8-13 8z"/>',1),stop:ic('<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>',1),rs:ic('<path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/>'),kb:ic('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),ex:ic('<path d="M12 15V3M7 8l5-5 5 5M5 14v6h14v-6"/>'),pr:ic('<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>')};
+function swUp(){const t=$('#swt');if(t){t.textContent=swFmt();$('#sws').innerHTML=SW.run?ICON.stop:ICON.play}}
 function swBind(){$('#sws').onclick=()=>{if(SW.run){SW.el+=Date.now()-SW.t0;SW.run=false}else{SW.t0=Date.now();SW.run=true}swSave();swUp()};$('#swr').onclick=()=>{SW.el=0;SW.t0=Date.now();swSave();swUp()};swUp()}
 setInterval(swUp,250);
 const COL=[['navy','ネイビー','#1f3a8a'],['green','グリーン','#166534'],['purple','パープル','#5b21b6'],['rose','ローズ','#be123c'],['pink','ピンク','#d63384'],['sky','水色','#0284c7'],['yellow','黄色','#a16207']],MD=[['auto','自動（端末に合わせる）'],['light','ライト'],['dark','ダーク']];
@@ -118,6 +120,7 @@ function expDlg(){if(!S.length)return toast('シートがありません');
 $('#ov').innerHTML=`<div class="modal"><div class="box"><h2>エクスポートするシートを選択</h2><div class="pl">${S.map(s=>`<label><input type="checkbox" value="${s.id}" checked><span>${esc(s.title||'無題のシート')} <span class="tag">${T[s.type].n}</span></span></label>`).join('')}</div><div class="row"><button class="btn" id="xa">すべて選択/解除</button><span></span></div><div class="row" style="margin-top:14px"><button class="btn" id="xc">キャンセル</button><button class="btn p" id="xn">次へ</button></div></div></div>`;
 const cb=()=>[...document.querySelectorAll('.pl input')];$('#xc').onclick=()=>$('#ov').innerHTML='';$('#xa').onclick=()=>{const all=cb().every(i=>i.checked);cb().forEach(i=>i.checked=!all)};
 $('#xn').onclick=()=>{const sel=cb().filter(i=>i.checked).map(i=>S.find(s=>s.id===i.value));if(!sel.length)return toast('シートを選択してください');dl(sel.length===1?'math-mark-'+(sel[0].title||sel[0].id)+'.json':'math-mark-'+sel.length+'sheets.json',ex(sel),sel.length+'件を書き出しました')}}
+function fabMenu(){$('#ov').innerHTML=`<div class="modal"><div class="box"><h2>追加</h2><button class="opt" id="m1"><b>新規作成</b><br><span class="mu">テンプレートを選んでシートを作る</span></button><button class="opt" id="m2"><b>インポート</b><br><span class="mu">JSONを貼り付け、またはファイルから読み込む</span></button><div class="row"><button class="btn" id="m3">キャンセル</button><span></span></div></div></div>`;$('#m1').onclick=()=>newSheet();$('#m2').onclick=()=>impDlg();$('#m3').onclick=()=>$('#ov').innerHTML='';$('.modal').onclick=e=>{if(e.target.classList.contains('modal'))$('#ov').innerHTML=''}}
 function impDlg(){$('#ov').innerHTML=`<div class="modal"><div class="box"><h2>インポート</h2><textarea id="it" placeholder="ここにJSONを貼り付け" autocapitalize="off" spellcheck="false"></textarea><div class="row"><button class="btn" id="if">ファイルを選択</button><button class="btn p" id="ig">読み込む</button></div><div class="row"><button class="btn" id="ic">キャンセル</button><span></span></div></div></div>`;
 $('#ic').onclick=()=>$('#ov').innerHTML='';$('#if').onclick=()=>$('#fi').click();$('#ig').onclick=()=>{const t=$('#it').value.trim();if(!t)return toast('JSONを貼り付けてください');importText(t)}}
 let QK=false,QC=[0,0];try{QK=localStorage.getItem('mathmark.quick')==='1'}catch(e){}
@@ -129,26 +132,26 @@ function qShow(go){document.querySelectorAll('.r.cu').forEach(r=>r.classList.rem
 const qPut=(p,v)=>{cur.answers[p[0]][p[1]]=v;rowUp(p[0],p[1]);touch();stat()};
 const qSet=v=>{qPut(QC,v);QC=qNext(QC);qShow(1)},qBack=()=>{QC=qPrev(QC);qPut(QC,null);qShow(1)},qSkip=()=>{QC=qNext(QC);qShow(1)},qClear=()=>{qPut(QC,null);qShow(0)};
 function qkInit(){const kp=document.createElement('div');kp.id='kp';kp.className='kp';kp.innerHTML=`<div class="kc mu" id="kc"></div><div class="kg">${['7','8','9','⌫','4','5','6','→','1','2','3','−'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="0" class="wd">0</button><button data-k="C" class="sm">解除</button><button data-k="X" class="sm">閉じる</button></div>`;$('#app').appendChild(kp);
-const sync=()=>{kp.style.display=QK?'block':'none';HE.toggleAttribute('data-qk',QK);$('#qk').classList.toggle('p',QK);$('#qk').textContent=QK?'クイック入力 ON':'クイック入力'};
+const sync=()=>{kp.style.display=QK?'block':'none';HE.toggleAttribute('data-qk',QK);$('#qk').classList.toggle('p',QK)};
 $('#qk').onclick=()=>{QK=!QK;qSave();if(QK)QC=qFirst();sync();qShow(1)};
 kp.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='X'){QK=false;qSave();sync();qShow(0)}else if(k==='⌫')qBack();else if(k==='→')qSkip();else if(k==='C')qClear();else qSet(k==='−'?'-':k)};
 $('.wrap').addEventListener('click',e=>{if(!QK)return;const r=e.target.closest('.r');if(!r)return;const m=e.target.closest('.m'),p=[+r.dataset.q,+r.dataset.r];QC=m?qNext(p):p;qShow(m?1:0)});
 if(QK)QC=qFirst();sync();qShow(0)}
 document.addEventListener('keydown',e=>{if(!cur||!QK||!$('#kp')||e.target.closest('input,textarea')||e.metaKey||e.ctrlKey)return;const k=e.key;if(/^[0-9]$/.test(k)||k==='-'){e.preventDefault();qSet(k)}else if(k==='Backspace'){e.preventDefault();qBack()}else if(k==='ArrowRight'||k===' '||k==='Enter'){e.preventDefault();qSkip()}});
 function home(){cur=null;HE.removeAttribute('data-qk');
-$('#app').innerHTML=`<header><span class="logo">MATH MARK</span><button class="btn" id="imp">インポート</button><button class="btn" id="exa">エクスポート</button><button class="btn" id="prn">印刷</button><button class="btn" id="thm" aria-label="カラーテーマ">🎨</button></header>
+$('#app').innerHTML=`<header><span class="logo">MATH MARK</span><button class="btn" id="exa" aria-label="エクスポート">${ICON.ex}</button><button class="btn" id="prn" aria-label="印刷">${ICON.pr}</button><button class="btn" id="thm" aria-label="カラーテーマ">🎨</button></header>
 <div class="wrap">${S.length?'<div class="grid">'+S.slice().sort((a,b)=>b.updatedAt-a.updatedAt).map(s=>`<div class="card" data-id="${s.id}"><div class="row" style="margin:0"><h3>${esc(s.title||'無題のシート')}</h3><span class="tag">${T[s.type].n}</span></div><div class="mu">回答済み ${cnt(s)} / ${tot(s)}</div><div class="bar"><i style="width:${cnt(s)/tot(s)*100}%"></i></div><div class="row"><span class="mu">更新 ${fd(s.updatedAt)}</span><button class="btn del" data-id="${s.id}">削除</button></div></div>`).join('')+'</div>':'<p class="mu" style="text-align:center;margin-top:60px">シートがありません。右下の＋から作成してください。</p>'}</div>
-<button class="fab" id="add" aria-label="新規作成">＋</button><input type="file" id="fi" accept=".json,application/json" hidden>`;
-$('#add').onclick=newSheet;$('#thm').onclick=themeDlg;$('#prn').onclick=()=>printDlg();$('#exa').onclick=expDlg;
-$('#imp').onclick=impDlg;$('#fi').onchange=e=>importFile(e.target.files[0]);
+<button class="fab" id="add" aria-label="追加">＋</button><input type="file" id="fi" accept=".json,application/json" hidden>`;
+$('#add').onclick=fabMenu;$('#thm').onclick=themeDlg;$('#prn').onclick=()=>printDlg();$('#exa').onclick=expDlg;
+$('#fi').onchange=e=>importFile(e.target.files[0]);
 document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{if(e.target.closest('.del'))return;edit(c.dataset.id)});
 document.querySelectorAll('.del').forEach(b=>b.onclick=async()=>{const s=S.find(x=>x.id===b.dataset.id);if(await ask('「'+(s.title||'無題のシート')+'」を削除しますか？この操作は取り消せません。','削除')){S=S.filter(x=>x!==s);save();home()}})}
 function newSheet(){let ty='math1';const draw=()=>{$('#ov').innerHTML=`<div class="modal"><div class="box"><h2>新規作成</h2>${Object.keys(T).filter(k=>k!=='custom').map(k=>`<button class="opt ${k===ty?'on':''}" data-k="${k}"><b>${T[k].n}</b><br><span class="mu">大問${T[k].q}・${T[k].q*30}解答欄</span></button>`).join('')}<label class="mu">タイトル（任意）</label><input type="text" id="nt" placeholder="例：第3回模試" value="${esc(window._nt||'')}"><div class="row"><button class="btn" id="cn">キャンセル</button><button class="btn p" id="ok">作成</button></div></div></div>`;
 document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{window._nt=$('#nt').value;ty=b.dataset.k;draw()});$('#cn').onclick=()=>{window._nt='';$('#ov').innerHTML=''};
 $('#ok').onclick=()=>{const n=Date.now(),s={id:uid(),type:ty,title:$('#nt').value.trim(),createdAt:n,updatedAt:n};s.answers=norm(s);S.push(s);save();window._nt='';$('#ov').innerHTML='';edit(s.id)}};draw()}
 function edit(id){const s=S.find(x=>x.id===id);cur=s;hid={};
-$('#app').innerHTML=`<div class="top"><header><button class="btn" id="bk">←</button><input class="ti" id="tt" type="text" placeholder="無題のシート" value="${esc(s.title)}"><span class="st" id="sv">保存済み</span><button class="btn" id="ee">書出</button><button class="btn" id="pp">印刷</button></header>
-<div class="prog"><div class="sw"><b id="swt">00:00:00</b><button class="btn sb" id="sws">スタート</button><button class="btn sb" id="swr">リセット</button></div><div class="row" style="margin:0"><b id="pc"></b><span id="pr" class="mu"></span><button class="btn sb" id="qk">クイック入力</button></div><div class="bar" style="margin-top:4px"><i id="pb"></i></div></div></div>
+$('#app').innerHTML=`<div class="top"><header><button class="btn" id="bk">←</button><input class="ti" id="tt" type="text" placeholder="無題のシート" value="${esc(s.title)}"><span class="st" id="sv">✓</span><button class="btn" id="ee" aria-label="書き出し">${ICON.ex}</button><button class="btn" id="pp" aria-label="印刷">${ICON.pr}</button></header>
+<div class="prog"><div class="sw"><b id="swt">00:00:00</b><button class="btn sb" id="sws" aria-label="スタート／ストップ"></button><button class="btn sb" id="swr" aria-label="リセット">${ICON.rs}</button><button class="btn sb" id="qk" aria-label="クイック入力">${ICON.kb}</button></div></div></div>
 <div class="wrap"><div class="q-wrap">${s.answers.map((a,qi)=>`<div class="q"><button class="qh" data-q="${qi}"><span>${s.type==='single'?'解答欄':'第'+(qi+1)+'問'}</span><span class="qc"></span></button><div class="qb" id="qb${qi}">${a.map((v,r)=>`<div class="r" data-q="${qi}" data-r="${r}"><b>${LBL(s,qi,r)}</b><div class="ms">${MK.map(m=>`<button class="m" data-v="${m}">${m==='-'?'−':m}</button>`).join('')}</div></div>`).join('')}</div></div>`).join('')}</div><div style="text-align:center;margin:20px 0 40px"><button class="btn" id="rs" style="color:#c0392b;border-color:#c0392b">このシートの解答をリセット</button></div></div>`;
 s.answers.forEach((a,qi)=>a.forEach((v,r)=>rowUp(qi,r)));stat();
 $('#bk').onclick=home;swBind();qkInit();$('#rs').onclick=async()=>{if(await ask('「'+(s.title||'無題のシート')+'」の解答 '+cnt(s)+' 件をすべてリセットしますか？この操作は取り消せません。','リセット')){s.answers=s.answers.map(q=>q.map(()=>null));s.answers.forEach((a,q)=>a.forEach((v,r)=>rowUp(q,r)));touch();stat()}};$('#ee').onclick=()=>{dl('math-mark-'+(s.title||s.id)+'.json',ex([s]),'このシートを書き出しました')};$('#pp').onclick=()=>printDlg(s.id);
@@ -156,8 +159,8 @@ $('#tt').oninput=e=>{s.title=e.target.value;touch()};
 document.querySelectorAll('.qh').forEach(b=>b.onclick=()=>{const i=b.dataset.q;$('#qb'+i).classList.toggle('h')});
 $('.wrap').onclick=e=>{const b=e.target.closest('.m');if(!b)return;const r=b.closest('.r'),q=+r.dataset.q,j=+r.dataset.r,v=b.dataset.v;s.answers[q][j]=s.answers[q][j]===v?null:v;rowUp(q,j);touch();stat()}}
 function rowUp(q,j){const r=document.querySelector(`.r[data-q="${q}"][data-r="${j}"]`),v=cur.answers[q][j];r.classList.toggle('d',v!==null);r.querySelectorAll('.m').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
-function stat(){const s=cur,c=cnt(s),t=tot(s);$('#pc').textContent=`回答済み ${c} / ${t}`;$('#pr').textContent=`回答率 ${(c/t*100).toFixed(1)}%`;$('#pb').style.width=c/t*100+'%';s.answers.forEach((a,i)=>document.querySelector(`.qh[data-q="${i}"] .qc`).textContent=a.filter(v=>v!==null).length+' / '+a.length)}
-let tm;function touch(){cur.updatedAt=Date.now();$('#sv').textContent='保存中…';clearTimeout(tm);tm=setTimeout(()=>{$('#sv').textContent=save()?'保存済み':'保存失敗'},250)}
+function stat(){const s=cur,c=cnt(s),t=tot(s);s.answers.forEach((a,i)=>document.querySelector(`.qh[data-q="${i}"] .qc`).textContent=a.filter(v=>v!==null).length+' / '+a.length)}
+let tm;function touch(){cur.updatedAt=Date.now();$('#sv').textContent='…';clearTimeout(tm);tm=setTimeout(()=>{$('#sv').textContent=save()?'✓':'⚠'},250)}
 function importFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>importText(rd.result);rd.readAsText(f,'utf-8')}
 function importText(txt){let d;try{d=JSON.parse(txt)}catch(e){return toast('エラー：JSONとして読み込めません')}
 if(!d||d.version!==1||!Array.isArray(d.sheets))return toast('エラー：対応していない形式です');
